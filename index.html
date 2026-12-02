@@ -318,7 +318,7 @@ body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none
 /* tombol & elemen umum */
 .btn,.mini,.chk,.tbtn,.nb,.sh1,.pad button,.sfield input{transition:transform .18s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,color .2s,box-shadow .2s}
 .btn{border-radius:12px;background:color-mix(in srgb,var(--card) 88%,transparent)}
-@media(hover:hover){.btn:hover:not(:disabled),.mini:hover:not(:disabled){transform:translateY(-1px)}.btn:hover{box-shadow:0 6px 18px rgba(0,0,0,.12)}}
+@media(hover:hover){.btn:hover:not(:disabled){box-shadow:0 6px 18px rgba(0,0,0,.14)}.mini:hover:not(:disabled){box-shadow:0 4px 12px rgba(0,0,0,.14)}}
 .btn:active:not(:disabled),.mini:active:not(:disabled){transform:scale(.96)}
 .btn.pri{background:var(--grad);border:0;color:var(--pri-t);box-shadow:var(--glow);position:relative;overflow:hidden}
 .btn.pri:hover{background:var(--grad);filter:brightness(1.08)}
@@ -352,7 +352,7 @@ body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none
 .dot.fill{border-color:var(--pri);box-shadow:0 0 18px -2px var(--pri)}
 .dot.fill::after{width:11px;height:11px;background:var(--grad);animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
 .pad button{height:56px;border-radius:16px;background:color-mix(in srgb,var(--hd) 85%,transparent);font-weight:600}
-@media(hover:hover){.pad button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--pri);box-shadow:0 8px 20px -8px var(--pri)}}
+@media(hover:hover){.pad button:hover:not(:disabled){border-color:var(--pri);box-shadow:0 8px 20px -8px var(--pri),inset 0 0 0 1px var(--pri)}}
 .pad button:active:not(:disabled){transform:scale(.9);background:var(--pri-s)}
 .lgo{border-radius:14px}
 @media(max-width:900px){
@@ -394,7 +394,8 @@ body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none
 .brand b{font-weight:700;letter-spacing:-.01em}
 .me{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
 .sh1{border-radius:12px}
-@media(hover:hover){.sh1:hover{transform:translateX(3px)}}
+@media(hover:hover){.sh1:hover{background:rgba(255,255,255,.1);box-shadow:inset 3px 0 0 rgba(255,255,255,.35)}.sh1.on:hover{box-shadow:inset 3px 0 0 var(--pri),0 0 24px -10px var(--pri)}}
+@media(min-width:901px){.side,#sheets{overflow-x:hidden}}
 .sh1.on{background:linear-gradient(90deg,rgba(255,255,255,.17),rgba(255,255,255,.04));box-shadow:inset 3px 0 0 var(--pri),0 0 24px -10px var(--pri)}
 .nb{border-radius:12px}
 .ph h1{font-size:1.65rem;font-weight:700;letter-spacing:-.025em}
@@ -403,9 +404,9 @@ body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none
 .sfield input:focus{box-shadow:0 0 0 4px var(--pri-s),0 8px 24px -10px var(--pri)}
 .rf{border-radius:14px;height:46px;width:46px}
 .rf:active .ic{transform:rotate(180deg)}.rf .ic{transition:transform .4s}
-.st{border-radius:18px;position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.st{border-radius:18px;position:relative;overflow:hidden;transition:box-shadow .25s,border-color .25s}
 .st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gradv)}
-@media(hover:hover){.st:hover{transform:translateY(-3px);border-color:var(--pri);box-shadow:var(--sh),0 14px 30px -14px var(--pri)}}
+@media(hover:hover){.st:hover{border-color:var(--pri);box-shadow:var(--sh),0 14px 30px -14px var(--pri)}}
 .st b{font-weight:700}
 .sect{border-radius:20px;transition:box-shadow .25s,border-color .25s}
 @media(hover:hover){.sect:hover{border-color:color-mix(in srgb,var(--pri) 40%,var(--bd))}}
@@ -442,7 +443,6 @@ dialog::backdrop{background:rgba(4,6,20,.58);-webkit-backdrop-filter:blur(6px);b
  .nb{transition:transform .15s,background .2s}.nb:active{transform:scale(.92)}
  .nb:active .ic{color:var(--pri)}
  .ph h1{font-size:1.35rem}
- .sh1:hover{transform:none}
 }
 @media(max-width:700px){
  tr{border-radius:18px;transition:transform .15s}
@@ -590,7 +590,7 @@ dialog::backdrop{background:rgba(4,6,20,.58);-webkit-backdrop-filter:blur(6px);b
 
 <script>
 /* ★★★ TEMPEL DISINI ★★★ URL Web App (berakhiran /exec). Tidak perlu diisi jika dibuka dari link Apps Script. */
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwfnMF3t8KgiqIVIhwNZOWqfpj2oxsuKu5cHfThFR2ua2QZ0g0bOV9K5fHH9DgPVT4jPg/exec';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxCsXbK4Y0B-RIWKg9xiYO86jf6vo9BaCqtZOB7AXLACJSi1HCbBeGAfidt0dkHLMBHsw/exec';
 
 const IN_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 const HID='[[HIDDEN]]';   /* pengganti sandi yang tidak boleh dilihat pengguna ini (disamakan dengan Code.gs) */
