@@ -419,7 +419,7 @@ dialog::backdrop{background:rgba(5,10,18,.55)}
 
 <script>
 /* ★★★ TEMPEL DISINI ★★★ URL Web App (berakhiran /exec). Tidak perlu diisi jika dibuka dari link Apps Script. */
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwyaW6cMiq1jbp1-E8nbdk-cuDVSu06u7XqFVSleiv9kL8KOLkGwqbdCFTziIy7X2-e-A/exec';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbw1ZzL9eE1T4Yel1wYPuTRALf_Fh8qrEbqKflG2HqPj35H01GRyAGJsJaLY2-THcp8d7w/exec';
 
 const IN_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 const HID='[[HIDDEN]]';   /* pengganti sandi yang tidak boleh dilihat pengguna ini (disamakan dengan Code.gs) */
@@ -458,18 +458,28 @@ async function saveName(){const n=$('inName').value.trim();if(!n)return toast('N
  catch(e){toast('❌ '+e.message)}$('svName').disabled=false}
 
 /* ---------- server ---------- */
+const TIMEOUT_MS=25000;
+function withTimeout(pr,ms,onTimeout){let t;return Promise.race([pr,new Promise((_,rej)=>{t=setTimeout(()=>{try{onTimeout&&onTimeout()}catch(e){}rej(new Error('Server tidak merespons (lebih dari '+Math.round(ms/1000)+' detik). Periksa URL Web App, hak akses deployment (Who has access), lalu muat ulang halaman.'))},ms)})]).finally(()=>clearTimeout(t))}
+async function readJson(res){
+ const txt=await res.text();
+ try{return JSON.parse(txt)}
+ catch(e){throw new Error('Server tidak mengirim JSON. Kemungkinan deployment belum diperbarui (Deploy > Manage deployments > New version) atau akses Web App bukan "Anyone".')}}
 async function call(action,p0={}){
  busy(true);const p={...p0},K=p._pin||PIN;delete p._pin;
  try{
   let j;
   if(IN_GAS){
-   j=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e.message||e))).api_call(action,p,action==='pinlen'?'':K));
+   j=await withTimeout(new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error((e&&e.message)||e))).api_call(action,p,action==='pinlen'?'':K)),TIMEOUT_MS);
+   if(!j||typeof j!=='object')throw new Error('Respons server kosong. Pastikan deployment memakai versi terbaru Code.gs.');
   }else{
    if(!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL))throw new Error('URL Web App belum diisi (SCRIPT_URL)');
    const q=new URLSearchParams({action,...p});if(action!=='pinlen')q.set('key',K);
+   const ac=new AbortController();
    /* permintaan panjang dikirim POST (text/plain = tanpa preflight CORS) agar tidak terpotong batas panjang URL */
-   if(q.toString().length>1800)j=await(await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...p,...(action!=='pinlen'?{key:K}:{})})})).json();
-   else j=await(await fetch(SCRIPT_URL+'?'+q)).json();
+   const req=q.toString().length>1800
+    ?fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...p,...(action!=='pinlen'?{key:K}:{})}),signal:ac.signal,redirect:'follow'})
+    :fetch(SCRIPT_URL+'?'+q,{signal:ac.signal,redirect:'follow'});
+   j=await withTimeout(req.then(readJson),TIMEOUT_MS,()=>ac.abort());
   }
   if(!j.ok){const e=new Error(j.error);e.auth=!!j.auth;throw e}
   return j.data;
@@ -508,7 +518,7 @@ async function boot(){
   $('lgo').classList.toggle('hide',AUTO);drawDots();drawPad();
   let sv='';try{sv=sessionStorage.getItem('ksu_pin')||''}catch(e){}
   if(sv&&LENS.includes(sv.length)){entry=sv;drawDots();submit()}
- }catch(err){$('lsub').textContent='Tidak dapat terhubung';lmsg(err.message)}}
+ }catch(err){$('lsub').textContent='Tidak dapat terhubung';lmsg(err.message);const l=$('lmsg');if(!l.querySelector('button')){const b=document.createElement('button');b.className='btn';b.style.marginTop='12px';b.textContent='Coba lagi';b.onclick=()=>{$('lsub').textContent='Memeriksa pengaturan PIN…';lmsg('');boot()};l.appendChild(b)}}}
 
 /* ---------- aplikasi ---------- */
 function meUI(){const r=isAdm()?'Admin':'Pengguna';$('me').innerHTML=I('user')+'<span>'+esc(ME().name===r?r:ME().name+' · '+r)+'</span>';$('app').classList.toggle('noadm',!isAdm())}
