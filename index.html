@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2540'/%3E%3Cg fill='none' stroke='%232dd4bf' stroke-width='5' stroke-linecap='round'%3E%3Cellipse cx='32' cy='18' rx='16' ry='6'/%3E%3Cpath d='M16 18v28c0 3.3 7.2 6 16 6s16-2.7 16-6V18'/%3E%3Cpath d='M16 32c0 3.3 7.2 6 16 6s16-2.7 16-6'/%3E%3C/g%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('ksu_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#eef1fb;--card:#fff;--tx:#10142b;--mut:#5d6585;--bd:#dfe3f3;--bd2:#eceffa;--hd:#f5f6fd;--pri:#5b4bf0;--pri2:#0891b2;--pri-t:#fff;--pri-s:#ecebff;--nav:#14123a;--warn-bg:#fff8e1;--warn-bd:#f1dc94;--warn-tx:#6b4e00;--bad:#dc2626;--bad-s:#fde8e8;--ok:#15803d;--ok-s:#dcf5e5;--sh:0 1px 2px rgba(20,18,58,.04),0 10px 30px rgba(60,50,150,.08);--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);--gradv:linear-gradient(180deg,#4f46e5,#7c3aed);--glow:0 8px 26px rgba(91,75,240,.32);--a1:rgba(91,75,240,.15);--a2:rgba(6,182,212,.15);--a3:rgba(244,114,182,.11);--r:14px;color-scheme:light}
 :root[data-theme=dark]{--bg:#060914;--card:#0e1328;--tx:#e8ecff;--mut:#8b94b8;--bd:#1f2745;--bd2:#171d38;--hd:#131a33;--pri:#67e8f9;--pri2:#a78bfa;--pri-t:#04121c;--pri-s:rgba(103,232,249,.12);--nav:#080c1d;--warn-bg:#2a2410;--warn-bd:#5c4d17;--warn-tx:#f2d675;--bad:#ff8479;--bad-s:#3a1a19;--ok:#4ade80;--ok-s:#12301f;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);--grad:linear-gradient(135deg,#67e8f9 0%,#a78bfa 100%);--gradv:linear-gradient(180deg,#67e8f9,#a78bfa);--glow:0 8px 28px rgba(103,232,249,.28);--a1:rgba(103,232,249,.13);--a2:rgba(167,139,250,.17);--a3:rgba(59,130,246,.12);--r:14px;color-scheme:dark}
@@ -459,6 +459,7 @@ dialog::backdrop{background:rgba(4,6,20,.66);animation:fade .25s both}
 .skel i{display:block;height:58px;border-radius:16px;background:var(--hd);border:1px solid var(--bd2)}
 .skel i:first-child{height:44px;width:48%}.skel i:nth-child(3){width:86%}.skel i:nth-child(4){width:70%}
 @keyframes skp{from{opacity:.45}to{opacity:1}}
+@media(max-width:700px){body::before,.lbrand::before{animation:none}}
 </style></head><body>
 
 <!-- ikon (satu kali, dipakai ulang) -->
@@ -594,10 +595,11 @@ dialog::backdrop{background:rgba(4,6,20,.66);animation:fade .25s both}
 
 <script>
 /* ★★★ TEMPEL DISINI ★★★ URL Web App (berakhiran /exec). Tidak perlu diisi jika dibuka dari link Apps Script. */
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyhA98P3N6wrnsOyaljBnwk5ABg04W4J_xmrTx-zJ6qp8t1w-kXsYIdVLlLrL1B075Eaw/exec';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyoMjN-Cu0FaRvSH2hIaxHZRwz_pmqFx_IWGaqDPhDaLlzzOab5qHYfuwQZR6j4NzH7/exec';
 
 const IN_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
-const HID='[[HIDDEN]]';   /* pengganti sandi yang tidak boleh dilihat pengguna ini (disamakan dengan Code.gs) */
+const HID='[[HIDDEN]]';
+const PW_RE=/pass|sandi|pin(?!g)/i;   /* harus sama dengan PW_RE di Code.gs */   /* pengganti sandi yang tidak boleh dilihat pengguna ini (disamakan dengan Code.gs) */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -654,6 +656,7 @@ async function saveName(){const n=$('inName').value.trim();if(!n)return toast('N
 
 /* ---------- server ---------- */
 const TIMEOUT_MS=30000;
+const tmo=a=>/^(backup|lockAll|lock|edit|auto|userSave|userDel)$/.test(a)?120000:TIMEOUT_MS;
 function withTimeout(pr,ms,onTimeout){let t;return Promise.race([pr,new Promise((_,rej)=>{t=setTimeout(()=>{try{onTimeout&&onTimeout()}catch(e){}rej(Object.assign(new Error('Server tidak merespons (lebih dari '+Math.round(ms/1000)+' detik). Periksa URL Web App, hak akses deployment (Who has access), lalu muat ulang halaman.'),{net:true}))},ms)})]).finally(()=>clearTimeout(t))}
 async function readJson(res){
  const txt=await res.text();
@@ -664,7 +667,7 @@ async function callOnce(action,p0={}){
  try{
   let j;
   if(IN_GAS){
-   j=await withTimeout(new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error((e&&e.message)||e))).api_call(action,p,action==='pinlen'?'':K)),TIMEOUT_MS);
+   j=await withTimeout(new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error((e&&e.message)||e))).api_call(action,p,action==='pinlen'?'':K)),tmo(action));
    if(!j||typeof j!=='object')throw new Error('Respons server kosong. Pastikan deployment memakai versi terbaru Code.gs.');
   }else{
    if(!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL))throw new Error('URL Web App belum diisi (SCRIPT_URL)');
@@ -674,7 +677,7 @@ async function callOnce(action,p0={}){
    const req=q.toString().length>1800
     ?fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...p,...(action!=='pinlen'?{key:K}:{})}),signal:ac.signal,redirect:'follow'})
     :fetch(SCRIPT_URL+'?'+q,{signal:ac.signal,redirect:'follow',cache:'no-store'});
-   j=await withTimeout(req.then(readJson),TIMEOUT_MS,()=>ac.abort());
+   j=await withTimeout(req.then(readJson),tmo(action),()=>ac.abort());
   }
   if(!j.ok){const e=new Error(j.error);e.auth=!!j.auth;throw e}
   return j.data;
@@ -739,23 +742,21 @@ function meUI(){const r=isAdm()?'Admin':'Pengguna';$('me').innerHTML=I('user')+'
 function noAccess(){cur=null;sheetsUI();$('stats').innerHTML='';$('hint').textContent='';$('ptitle').textContent='Belum ada akses';$('psub').textContent='';$('pbadge').innerHTML='';$('out').innerHTML='<div class="empty">Akun Anda belum punya akses ke sheet mana pun.<br>Hubungi admin untuk diberi akses.</div>';emUI()}
 async function enter(){
  S=await call('init',{first:'1'});                  /* satu permintaan: verifikasi PIN + hak akses + data sheet pertama */
- if(S.first&&S.first.data){cache[S.first.name]=S.first.data.values;cacheN[S.first.name]=S.first.data.rowNums||[]}
+ if(S.first&&S.first.data){cache[S.first.name]=S.first.data.values;cacheN[S.first.name]=S.first.data.rowNums||[]}delete S.first;
  try{sessionStorage.setItem('ksu_pin',PIN)}catch(e){}
- brand(S.app);ldStep(2);
- await new Promise(r=>setTimeout(r,260));
- ldStep(3);
+ brand(S.app);ldStep(3);
  $('login').classList.add('hide');$('app').classList.remove('hide');$('app').classList.add('in');meUI();themeUI();
  if(S.sheets.length)await load(S.sheets[0].name);else noAccess();
- resetIdle();ldStep(4);setTimeout(()=>{ldHide();$('app').classList.remove('in')},450);prefetch();startWarm()}
+ resetIdle();ldStep(4);setTimeout(()=>{ldHide();$('app').classList.remove('in')},180);prefetch();startWarm()}
 /* muat ulang: ambil hak akses terbaru + data sheet yang dibuka */
 async function refresh(){
  try{const keep=cur;S=await call('init',{fresh:'1'});brand(S.app);meUI();cache={};cacheN={};DV++;
   const n=S.sheets.find(x=>x.name===keep)?keep:(S.sheets[0]&&S.sheets[0].name);
-  if(n)await load(n,true);else noAccess()}catch(e){toast('❌ '+e.message)}}
+  if(n)await load(n,true);else noAccess();prefetch()}catch(e){toast('❌ '+e.message)}}
 function logout(){
  try{sessionStorage.removeItem('ksu_pin')}catch(e){}
  PIN='';entry='';cache={};cacheN={};PF++;DV++;clearInterval(warmT);editing=false;emUI();S=null;cur=null;clearTimeout(idle);document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- $('app').classList.add('hide');$('out').innerHTML='';$('q').value='';$('login').classList.remove('hide');lmsg('');drawDots();
+ $('app').classList.add('hide');$('out').innerHTML='';$('q').value='';$('all').checked=false;allMode=false;collapsed.clear();clearTimeout(sT);$('login').classList.remove('hide');lmsg('');drawDots();
  /* ambil ulang panjang PIN yang berlaku (admin mungkin baru menambah pengguna dengan PIN berbeda panjang) */
  boot()}
 function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>{logout();lmsg('Sesi berakhir karena tidak dipakai',true)},10*60*1000)}
@@ -765,9 +766,11 @@ function sheetsUI(){$('sheets').innerHTML=S.sheets.map((x,i)=>`<button class="sh
 $('sheets').addEventListener('click',e=>{const b=e.target.closest('.sh1');if(b){$('q').value='';$('all').checked=false;allMode=false;load(S.sheets[+b.dataset.i].name)}});
 async function load(n,force){
  cur=n;sheetsUI();if(!cache[n])$('out').innerHTML='<div class="skel" aria-label="Memuat"><i></i><i></i><i></i><i></i></div>';
- try{if(force||!cache[n])await fetchSheet(n);if(cur!==n)return;const p=parse(cache[n],cacheN[n]);curStat={sec:p.length,ent:p.reduce((a,s)=>a+s.items.reduce((b,i)=>b+(i.tbl?i.tbl.rows.length:0),0),0)};render();playIn()}
+ try{if(force||!cache[n])await fetchSheet(n);if(cur!==n)return;const p=parsed(n);curStat={sec:p.length,ent:p.reduce((a,s)=>a+s.items.reduce((b,i)=>b+(i.tbl?i.tbl.rows.length:0),0),0)};render();playIn()}
  catch(err){if(S&&cur===n)$('out').innerHTML='<div class="empty">'+esc(err.message)+'</div>'}}
-async function onSearch(){
+let sT=null;
+function onSearch(){clearTimeout(sT);sT=setTimeout(runSearch,160)}
+async function runSearch(){
  if(!S||!cur)return;
  allMode=$('all').checked;const q=$('q').value.trim();
  if(allMode&&q){const miss=S.sheets.filter(x=>!cache[x.name]);
@@ -776,8 +779,8 @@ async function onSearch(){
 
 /* baris mentah -> bagian, catatan, tabel (membawa nomor baris asli spreadsheet) */
 function parse(rows,nums){
- nums=nums||[];const blocks=[];let sec=null,tbl=null;
- const ns=(t,r,c)=>{sec={title:t,tr:r,tc:c,items:[],last:r};blocks.push(sec);tbl=null};
+ nums=nums||[];const blocks=[],seen=Object.create(null);let sec=null,tbl=null;
+ const ns=(t,r,c)=>{seen[t]=(seen[t]||0)+1;sec={title:t,tr:r,tc:c,id:t+'#'+seen[t],items:[],last:r};blocks.push(sec);tbl=null};
  rows.forEach((row,i)=>{const R=nums[i]||0,c=row.map(x=>String(x??'').trim()),f=c.filter(Boolean);if(!f.length)return;if(!sec&&!(f.length===1&&!/^note\b/i.test(f[0])))ns('',0,0);
   if(f.length===1){const ci=c.findIndex(Boolean);
    if(/^note\b/i.test(f[0])){sec.items.push({note:f[0].replace(/^note\s*:?\s*/i,''),raw:f[0],r:R,c:ci});sec.last=R;tbl=null}
@@ -786,13 +789,15 @@ function parse(rows,nums){
   if(/^(no|nomor)\.?$/i.test(c[0])){tbl={head:c,hr:R,rows:[]};sec.items.push({tbl});return}
   if(!tbl){tbl={head:null,hr:0,rows:[]};sec.items.push({tbl})}tbl.rows.push(c)});
  return blocks}
-const isPW=h=>/pass|sandi|pin/i.test(h||''),isNo=h=>/^(no|nomor)/i.test(h||'');
+const PCH=new WeakMap();
+function parsed(n){const v=cache[n];if(!v)return[];let p=PCH.get(v);if(!p){p=parse(v,cacheN[n]);PCH.set(v,p)}return p}
+const isPW=h=>PW_RE.test(h||''),isNo=h=>/^(no|nomor)/i.test(h||'');
 function hl(t,q){const e=esc(t);if(!q)return e;const i=t.toLowerCase().indexOf(q);return i<0?e:esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
 function cellHTML(v,h,q){
  if(/^https?:\/\/\S+$/i.test(v))return`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${hl(v,q)}</a>`;return hl(v,q)}
 
 function secHTML(sn,sec,q,showSheet){
- let body='',rowsN=0;const key=sn+'::'+sec.title+'::'+sec.tr,secHit=q&&sec.title.toLowerCase().includes(q),ed=editing&&!showSheet&&canEditCur(),dl=canDel();
+ let body='',rowsN=0;const key=sn+'::'+sec.id,secHit=q&&sec.title.toLowerCase().includes(q),ed=editing&&!showSheet&&canEditCur(),dl=canDel();
  const B=(a,o,txt,cls,t)=>`<button class="${cls||'btn'}" data-ed="${a}" data-i="${reg(o)}"${t?` title="${t}" aria-label="${t}"`:''}>${txt}</button>`;
  sec.items.forEach(it=>{
   if(it.note!==undefined){if(!q||secHit||it.note.toLowerCase().includes(q))body+=`<div class="note">${I('info')}<span>${hl(it.note,q)}</span>${ed?`<span class="na">${B('editNote',{n:it},I('pencil'),'mini','Ubah catatan')}${dl?B('delNote',{n:it},I('trash'),'mini bad','Hapus catatan'):''}</span>`:''}</div>`;return}
@@ -849,7 +854,7 @@ function render(){
  if(!S||!cur)return;emUI();
  const q=$('q').value.trim().toLowerCase(),multi=allMode&&q,names=multi?S.sheets.map(x=>x.name):[cur];
  $('stats').innerHTML=statsHTML();headUI(!!multi);REG=[];let html='',n=0,secs=0;
- names.forEach(sn=>{if(!cache[sn])return;parse(cache[sn],cacheN[sn]).forEach(sec=>{const r=secHTML(sn,sec,q,multi);if(r.html){html+=r.html;n+=r.n;secs++}})});
+ names.forEach(sn=>{if(!cache[sn])return;parsed(sn).forEach(sec=>{const r=secHTML(sn,sec,q,multi);if(r.html){html+=r.html;n+=r.n;secs++}})});
  if(!(cache[cur]||[]).length&&!multi&&!editing)html='<div class="empty">Sheet ini kosong.</div>';
  if(editing&&!multi){const sh=shOf(cur)||{};html=(sh.locked?'<div class="warn">Sheet ini terkunci'+(isAdm()?'. Buka kuncinya lewat menu Kunci &amp; backup sebelum mengedit.':' oleh admin, jadi belum bisa diedit.')+'</div>':'<div class="warn">Mode edit aktif. Setiap tambah, ubah, atau hapus meminta PIN lebih dulu.</div>')+html+`<button class="addsec" data-ed="addSec" data-i="${reg({})}">${I('plus')}Tambah bagian baru</button>`}
  $('out').innerHTML=html||'<div class="empty">Tidak ada hasil untuk “'+esc(q)+'”.</div>';
@@ -880,7 +885,7 @@ function arm(b,fn,txt){if(b.dataset.arm){clearTimeout(b._t);delete b.dataset.arm
  b._t=setTimeout(()=>{delete b.dataset.arm;b.classList.remove('arm');b.innerHTML=b.dataset.o},3500)}
 function admHTML(){
  const s=shOf(cur)||{},[m,j]=(S.auto||'mati@2').split('@');
- return`<div class="grp"><h3>${I(s.locked?'lock':'unlock')}Kunci sheet</h3><p>Sheet “${esc(cur)}” saat ini ${s.locked?'terkunci':'terbuka'}. Sheet terkunci hanya bisa diubah pemilik.</p>
+ return`<div class="grp"><h3>${I(s.locked?'lock':'unlock')}Kunci sheet</h3><p>Sheet “${esc(cur||'-')}” saat ini ${s.locked?'terkunci':'terbuka'}. Sheet terkunci hanya bisa diubah pemilik.</p>
   <div class="rowb"><button class="btn ${s.locked?'':'bad'}" onclick="act(this,'lock',{name:cur,on:'${s.locked?0:1}'})">${I(s.locked?'unlock':'lock')}${s.locked?'Buka kunci sheet ini':'Kunci sheet ini'}</button></div>
   <div class="rowb"><button class="btn bad" onclick="arm(this,()=>act(null,'lockAll',{on:'1'}),'Klik lagi: kunci semua')">${I('lock')}Kunci semua sheet</button><button class="btn" onclick="arm(this,()=>act(null,'lockAll',{on:'0'}),'Klik lagi: buka semua')">${I('unlock')}Buka semua sheet</button></div></div>
  <div class="grp"><h3>${I('save')}Backup</h3><p>${S.last?'Terakhir: '+esc(S.last.name):'Belum ada backup.'}</p>
@@ -891,7 +896,7 @@ function admHTML(){
   <div class="rowb"><button class="btn" onclick="act(this,'auto',{mode:$('aM').value,jam:$('aJ').value})">${I('check')}Simpan jadwal</button></div></div>
  <div class="grp"><h3>${I('folder')}Backup terbaru</h3><div class="bl" id="bl"><p>Memuat…</p></div></div>
  <div class="grp"><h3>${I('info')}Riwayat perubahan data</h3><p>Dicatat juga di sheet “Log Perubahan”, lengkap dengan nama pengguna. Isi sandi tidak ikut dicatat.</p><div class="logl" id="logl"><p>Memuat…</p></div></div>`}
-async function openAdmin(){if(!isAdm()||!cur)return;$('admBody').innerHTML=admHTML();dAdm.showModal();loadBl();loadLog()}
+async function openAdmin(){if(!isAdm()||!S)return;$('admBody').innerHTML=admHTML();dAdm.showModal();loadBl();loadLog()}
 async function loadBl(){try{const l=await call('backups');$('bl').innerHTML=l.length?l.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><div>${esc(x.name.replace(/^Backup /,''))}</div><span>${ago(x.at)}</span></a>`).join(''):'<p>Belum ada backup.</p>'}catch(e){$('bl').innerHTML='<p>'+esc(e.message)+'</p>'}}
 async function act(b,a,p){if(b)b.disabled=true;
  try{S=await call(a,p||{});sheetsUI();$('admBody').innerHTML=admHTML();render();loadBl();loadLog();toast('✅ Berhasil')}
@@ -983,7 +988,8 @@ async function saveUser(){
 const reg=o=>REG.push(o)-1;
 function emUI(){const b=$('em'),ok=!!S&&!!cur&&canEditCur();b.classList.toggle('hide',!ok);if(!ok)editing=false;b.classList.toggle('on',editing);b.innerHTML=editing?I('check')+'<span>Selesai edit</span>':I('pencil')+'<span>Mode edit</span>'}
 function toggleEdit(){editing=!editing;emUI();render()}
-async function fetchSheet(n){const d=await call('data',{name:n});cache[n]=d.values;cacheN[n]=d.rowNums||[]}
+const INF={};
+function fetchSheet(n){if(INF[n])return INF[n];return INF[n]=(async()=>{try{const d=await call('data',{name:n});cache[n]=d.values;cacheN[n]=d.rowNums||[]}finally{delete INF[n]}})()}
 
 let pinRes=null,pEntry='',pLock=false;
 function pdraw(){$('pdots').innerHTML=Array.from({length:LEN},(_,i)=>`<div class="dot ${i<pEntry.length?'fill':''} ${i===pEntry.length?'cur':''}"></div>`).join('')}
@@ -998,7 +1004,7 @@ function pkey(k){if(pLock)return;
 async function pgo(){if(pLock||!pEntry)return;
  if(pEntry.length<LENS[0]){$('pmsg').textContent='PIN belum lengkap';return}
  pLock=true;const bs=$('ppad').querySelectorAll('button');bs.forEach(b=>b.disabled=true);
- try{await call('check',{_pin:pEntry});const r=pinRes,p=pEntry;pinRes=null;$('dPin').close();if(r)r(p)}
+ try{if(PIN&&pEntry!==PIN)throw new Error('PIN tidak sesuai dengan akun yang sedang masuk');await call('check',{_pin:pEntry});const r=pinRes,p=pEntry;pinRes=null;$('dPin').close();if(r)r(p)}
  catch(e){$('pmsg').textContent=e.message;pEntry='';const d=$('pdots');d.classList.add('err');setTimeout(()=>{d.classList.remove('err');pdraw()},450)}
  pLock=false;bs.forEach(b=>b.disabled=false)}
 
